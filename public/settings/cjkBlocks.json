@@ -36,9 +36,9 @@
       "name": "CJK擴展D區",
       "description": "CJK統一漢字擴展D區",
       "start": "0x2B740",
-      "end": "0x2B81D",
+      "end": "0x2B81E",
       "comment": "CJK擴展D：U+2B740-U+2B81D",
-      "note": "注意：CJK擴展D區實際填充到 U+2B81D"
+      "note": "注意：CJK擴展D區實際填充到 U+2B81E（Unicode 18.0 加了 U+2B81E 𫠞，是 18.0 對這張表的全部改動；名義上界 U+2B81F 至今仍空着）"
     },
     "cjk_e": {
       "name": "CJK擴展E區",
