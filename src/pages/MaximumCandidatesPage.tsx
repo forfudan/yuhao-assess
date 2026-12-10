@@ -7,6 +7,7 @@ import { 碼表原子狀態 } from '../atoms/codeTable'
 import { 候選個數分析原子狀態 } from '../atoms/maximumCandidates'
 import type { 最大候選個數分析結果, 最大候選個數結果 } from '../atoms/maximumCandidates'
 import { getAllMaximumCandidates } from '../services/maximumCandidatesService'
+import { getTheoreticalCharsetSize } from '../services/charsetService'
 import type { 處理後的碼表結果介面 } from '../types'
 
 const { Paragraph, Text, Link } = Typography
@@ -21,6 +22,9 @@ const MaximumCandidatesPage: React.FC = () => {
   const [計算中, 設置計算中] = useState(false)
   const [錯誤信息, 設置錯誤信息] = useState<string | null>(null)
   const [字符總數, 設置字符總數] = useState(0)
+  // 到擴J 的理論字數由 public/settings/cjkBlocks.json 派生，别寫死：
+  // Unicode 每加一個字這個數就變（18.0 加了 U+2B81E 𫠞，擴D 從 222 變 223）。
+  const [理論總數, 設置理論總數] = useState(0)
   const 已初始化計算 = useRef(false)
 
   // 編碼詳情 Modal
@@ -158,6 +162,16 @@ const MaximumCandidatesPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [處理後碼表])
+
+  useEffect(() => {
+    let 已卸載 = false
+    getTheoreticalCharsetSize('到CJK擴J').then(n => {
+      if (!已卸載) 設置理論總數(n)
+    })
+    return () => {
+      已卸載 = true
+    }
+  }, [])
 
   /**
    * 渲染表格
@@ -314,8 +328,8 @@ const MaximumCandidatesPage: React.FC = () => {
               description={
                 <div>
                   <p>
-                    本方案累計收録 {字符總數.toLocaleString()} 個漢字（CJK 基本區到擴展 J 區共
-                    101,984 個漢字）
+                    本方案累計收録 {字符總數.toLocaleString()} 個漢字（CJK 基本區到擴展 J 區共{' '}
+                    {理論總數 > 0 ? 理論總數.toLocaleString() : '…'} 個漢字）
                   </p>
                   <p>
                     最大候選項個數評估輸入法的選字體驗，數值越小表示翻頁次數越少，檢字效率越高。
