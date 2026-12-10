@@ -5,7 +5,7 @@
  * 可是存進 localStorage 的東西是空的」。單元測試照不到，只有真點一遍才看得見。
  * 2026-10-06 就是這麼查出克隆存不下測評結果的。
  *
- * 用的是本機裝的 Chrome（`channel: 'chrome'`），不下載 playwright 自帶的瀏覽器。
+ * 用本機裝好的瀏覽器（先找 Chrome，没有就退 Edge），不下載 playwright 自帶的那一份。
  *
  *   pnpm test:e2e
  */
@@ -53,7 +53,24 @@ if (!(await 等服務())) {
   process.exit(1)
 }
 
-const 瀏覽器 = await chromium.launch({ channel: 'chrome' })
+// 本機裝好的 Chromium 系瀏覽器，按順序試。兩個都是 Chromium，驗的東西一樣；
+// 不退回 playwright 自帶的那一份——那要先 `npx playwright install`，CI 以外没人想下。
+async function 開瀏覽器() {
+  const 失敗 = []
+  for (const 牌子 of ['chrome', 'msedge']) {
+    try {
+      const b = await chromium.launch({ channel: 牌子 })
+      console.log(`瀏覽器：${牌子}\n`)
+      return b
+    } catch (e) {
+      失敗.push(`${牌子}: ${String(e).split('\n')[0]}`)
+    }
+  }
+  console.error('本機找不到 Chrome 或 Edge：\n  ' + 失敗.join('\n  '))
+  process.exit(1)
+}
+
+const 瀏覽器 = await 開瀏覽器()
 const 頁 = await 瀏覽器.newPage({ viewport: { width: 1500, height: 950 } })
 const 頁面報錯 = []
 頁.on('pageerror', e => 頁面報錯.push(String(e)))
