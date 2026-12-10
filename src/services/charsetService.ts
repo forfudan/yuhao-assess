@@ -365,17 +365,17 @@ export const charsetInfo: Record<漢字集名稱型别, { name: string; descript
   GB2312: { name: 'GB2312', description: 'GB2312 簡體中文字符集' },
   通用規範: { name: '通用規範漢字表', description: '通用規範漢字表' },
   常用國字: { name: '常用國字', description: '常用國字標準字體表' },
-  CJK基本: { name: 'CJK基本區', description: 'CJK統一漢字基本區 (U+4E00-U+9FFF)' },
-  CJK擴A: { name: 'CJK擴展A區', description: 'CJK統一漢字擴展A區 (U+3400-U+4DBF)' },
-  CJK擴B: { name: 'CJK擴展B區', description: 'CJK統一漢字擴展B區 (U+20000-U+2A6DF)' },
-  CJK擴C: { name: 'CJK擴展C區', description: 'CJK統一漢字擴展C區 (U+2A700-U+2B73F)' },
-  CJK擴D: { name: 'CJK擴展D区', description: 'CJK統一漢字擴展D區 (U+2B740-U+2B81F)' },
-  CJK擴E: { name: 'CJK擴展E区', description: 'CJK統一漢字擴展E區 (U+2B820-U+2CEAF)' },
-  CJK擴F: { name: 'CJK擴展F区', description: 'CJK統一漢字擴展F區 (U+2CEB0-U+2EBEF)' },
-  CJK擴G: { name: 'CJK擴展G区', description: 'CJK統一漢字擴展G區 (U+30000-U+3134F)' },
-  CJK擴H: { name: 'CJK擴展H区', description: 'CJK統一漢字擴展H區 (U+31350-U+323AF)' },
-  CJK擴I: { name: 'CJK擴展I区', description: 'CJK統一漢字擴展I區 (U+2EBF0-U+2EE5F)' },
-  CJK擴J: { name: 'CJK擴展J区', description: 'CJK統一漢字擴展J區 (U+323B0-U+3247B)' },
+  CJK基本: { name: 'CJK基本區', description: 'CJK統一漢字基本區' },
+  CJK擴A: { name: 'CJK擴展A區', description: 'CJK統一漢字擴展A區' },
+  CJK擴B: { name: 'CJK擴展B區', description: 'CJK統一漢字擴展B區' },
+  CJK擴C: { name: 'CJK擴展C區', description: 'CJK統一漢字擴展C區' },
+  CJK擴D: { name: 'CJK擴展D区', description: 'CJK統一漢字擴展D區' },
+  CJK擴E: { name: 'CJK擴展E区', description: 'CJK統一漢字擴展E區' },
+  CJK擴F: { name: 'CJK擴展F区', description: 'CJK統一漢字擴展F區' },
+  CJK擴G: { name: 'CJK擴展G区', description: 'CJK統一漢字擴展G區' },
+  CJK擴H: { name: 'CJK擴展H区', description: 'CJK統一漢字擴展H區' },
+  CJK擴I: { name: 'CJK擴展I区', description: 'CJK統一漢字擴展I區' },
+  CJK擴J: { name: 'CJK擴展J区', description: 'CJK統一漢字擴展J區' },
   到CJK擴A: { name: '到CJK擴A區', description: 'CJK基本區+擴展A區' },
   到CJK擴B: { name: '到CJK擴B區', description: 'CJK基本區+擴展A+B區' },
   到CJK擴C: { name: '到CJK擴C區', description: 'CJK基本區+擴展A+B+C區' },
@@ -386,6 +386,45 @@ export const charsetInfo: Record<漢字集名稱型别, { name: string; descript
   到CJK擴H: { name: '到CJK擴H區', description: 'CJK基本區+擴展A+B+C+D+E+F+G+H區' },
   到CJK擴I: { name: '到CJK擴I區', description: 'CJK基本區+擴展A+B+C+D+E+F+G+H+I區' },
   到CJK擴J: { name: '到CJK擴J區', description: 'CJK基本區+擴展A+B+C+D+E+F+G+H+I+J區' },
+}
+
+/** 單個 CJK 區塊 → cjkBlocks.json 裏的鍵。累積字集（到CJK擴X）不是單個區塊，不在這裏。 */
+const 單區塊鍵: Partial<Record<漢字集名稱型别, string>> = {
+  CJK基本: 'cjk_basic',
+  CJK擴A: 'cjk_a',
+  CJK擴B: 'cjk_b',
+  CJK擴C: 'cjk_c',
+  CJK擴D: 'cjk_d',
+  CJK擴E: 'cjk_e',
+  CJK擴F: 'cjk_f',
+  CJK擴G: 'cjk_g',
+  CJK擴H: 'cjk_h',
+  CJK擴I: 'cjk_i',
+  CJK擴J: 'cjk_j',
+}
+
+const 碼位 = (十六進制: string) => 'U+' + 十六進制.replace(/^0x/i, '').toUpperCase()
+
+/**
+ * 帶碼位範圍的字符集説明。
+ *
+ * 範圍一律從 `public/settings/cjkBlocks.json` 派生，不在這個檔裏寫死：名義上界與實際填充界
+ * 是兩個數（擴F 名義到 U+2EBEF、實填到 U+2EBE0），而實際填充界每個 Unicode 版本都可能動
+ * （18.0 加了 U+2B81E 𫠞）。從前這裏抄了一份，擴J 那一份抄錯了四千多個碼位也没人發現。
+ */
+export async function 取字符集説明(字符集: 漢字集名稱型别): Promise<string> {
+  const 説明 = charsetInfo[字符集].description
+  const 鍵 = 單區塊鍵[字符集]
+  if (!鍵) return 説明
+
+  await loadCJKBlockData()
+  const 區塊 = getDefaultStore().get(CJK區塊數據原子狀態)?.blocks[鍵]
+  if (!區塊) return 説明
+
+  const 範圍 = `${碼位(區塊.start)}-${碼位(區塊.nominalEnd)}`
+  return 區塊.end === 區塊.nominalEnd
+    ? `${説明} (${範圍})`
+    : `${説明} (${範圍}，實填到 ${碼位(區塊.end)})`
 }
 
 // 獲取字符集大小的函數

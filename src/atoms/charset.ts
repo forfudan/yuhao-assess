@@ -36,8 +36,10 @@ export type CJK區塊數據型别 = {
       name: string
       description: string
       start: string
+      /** 實際填充到的最後一個碼位。理論字符數按它算。 */
       end: string
-      comment: string
+      /** Unicode 分給這個區塊的名義上界。與 end 相等表示該區已填滿。 */
+      nominalEnd: string
       note?: string
     }
   >

@@ -10,6 +10,7 @@ import {
   getTheoreticalCharsetSize,
   type 漢字集名稱型别,
   charsetInfo,
+  取字符集説明,
 } from './charsetService'
 import type { 碼表型别, 頻率數據型别 } from '../types/index'
 
@@ -154,7 +155,7 @@ export async function 計算某字符集的重碼數據(
   return {
     charset: 字符集,
     charsetName: info.name,
-    description: info.description,
+    description: await 取字符集説明(字符集),
     theoreticalSize,
     totalChars: 統計.totalChars,
     duplicateCount: 統計.duplicateCount,
